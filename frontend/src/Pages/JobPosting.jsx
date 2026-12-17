@@ -35,8 +35,8 @@ function JobPosting() {
     employer: "",
     benefits: [],
     applicationDeadline: "",
-    workMode: "",
-    additionalRequirements: [],
+    workMode: "Onsite",
+    additionalRequirements: "",
     urgent: false,
     numberOfOpenings: 0,
     primaryRole: "software_engineer",
@@ -95,35 +95,29 @@ function JobPosting() {
   };
 
   const handleGenerate = async () => {
-    formData.employer = userData.userProfile.companyName;
-    if (formData.hasOwnProperty("description")) {
-      delete formData.description;
-    }
-
-    if (formData.hasOwnProperty("urgent")) {
-      delete formData.urgent;
-    }
-
-    for (let field in formData) {
-      if (field !== "description" && field !== "urgent" && !formData[field]) {
-        setDialog({
-          isOpen: true,
-          title: "Incomplete Form",
-          message:
-            "Please fill all the form details to generate job description.",
-          buttonText: "OK",
-        });
-        return;
-      }
+    const { title, type, workMode } = formData;
+    if (!title.trim() || !type || !workMode) {
+      setDialog({
+        isOpen: true,
+        title: "Incomplete Form",
+        message:
+          "Enter a job title, position type, and work mode to generate a description.",
+        buttonText: "OK",
+      });
+      return;
     }
     setGeneratingDescription(true);
     try {
-      const res = await companyService.generateJobDescription(formData);
+      const res = await companyService.generateJobDescription({
+        ...formData,
+        employer: userData.userProfile.companyName,
+      });
 
-      setGeneratingDescription(false);
-      setFormData({ ...formData, description: res.data.data });
+      setFormData((previous) => ({ ...previous, description: res.data.data }));
     } catch (error) {
-      if (error.response.data.message.includes("Quota exceeded")) {
+      const message =
+        error.response?.data?.message || "Could not generate a job description.";
+      if (error.response?.status === 429) {
         setDialog({
           isOpen: true,
           title: "Quota Exceeded",
@@ -134,12 +128,12 @@ function JobPosting() {
       } else {
         setDialog({
           isOpen: true,
-          title: "Error genetating job description",
-          message: error.response.data.message,
+          title: "Error generating job description",
+          message,
           buttonText: "OK",
         });
       }
-
+    } finally {
       setGeneratingDescription(false);
     }
   };
@@ -148,11 +142,10 @@ function JobPosting() {
   const navigate = useNavigate();
   const handleSubmit = async (e) => {
     e.preventDefault();
-    formData.employer = userData?._id;
     setSubmitting(true);
 
     try {
-      const res = await companyService.postNewJob(formData);
+      await companyService.postNewJob(formData);
       setDialog({
         isOpen: true,
         title: "Job Posting Successful",
@@ -164,7 +157,7 @@ function JobPosting() {
       setDialog({
         isOpen: true,
         title: "Error Posting Job",
-        message: error.response.data.message,
+        message: error.response?.data?.message || "Could not post the job.",
         buttonText: "Okay",
       });
     }
@@ -245,6 +238,7 @@ function JobPosting() {
                 description="Select the type of position you are offering."
                 isRequired={true}
                 id="type"
+                value={formData.type}
                 options={jobTypeOptions}
                 onChange={handleInputChange}
               />

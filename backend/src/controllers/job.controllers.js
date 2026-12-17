@@ -218,8 +218,10 @@ const sendJobDescription = asyncHandler(async (req, res) => {
   const response = await generateJobDescription(jobDetails);
 
   if (response) {
-    user.userProfile.aiUseLimit -= 1;
-    await user.save();
+    await User.updateOne(
+      { _id, "userProfile.aiUseLimit": { $gte: 1 } },
+      { $inc: { "userProfile.aiUseLimit": -1 } },
+    );
   }
 
   return res

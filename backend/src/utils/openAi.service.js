@@ -1,10 +1,12 @@
 import OpenAI from "openai";
-
-const openai = new OpenAI({
-  apiKey: process.env.OPENAI_API_KEY,
-});
+import { ApiError } from "./ApiError.js";
 
 async function generateJobDescription(jobDetails) {
+  const apiKey = process.env.OPENAI_API_KEY;
+  if (!apiKey || ["local-placeholder", "your_openai_api_key"].includes(apiKey)) {
+    throw new ApiError(503, "Set OPENAI_API_KEY to enable AI job descriptions.");
+  }
+  const openai = new OpenAI({ apiKey });
   const prompt = `Generate a detailed job description for the following role using the provided data. The response should be in HTML format (Do not use any other tag except h2, p, ul, li, underline strong, bold and italic. No need to generate doctype or title tag or body tag).
 
 Job Details:
@@ -62,10 +64,12 @@ ${JSON.stringify(jobDetails, null, 2)}
       max_tokens: 700,
     });
 
-    return gptResponse.choices[0].message.content;
+    const description = gptResponse.choices[0]?.message.content;
+    if (description) return description;
   } catch (error) {
-    console.log("[CONVERSATION_ERROR]", error);
+    console.error("OpenAI job description request failed:", error.message);
   }
+  throw new ApiError(502, "The AI provider could not generate a job description.");
 }
 
 export { generateJobDescription };

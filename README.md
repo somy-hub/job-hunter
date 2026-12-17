@@ -1,5 +1,26 @@
 # 🚀 Jobhunter – AI-Powered MERN Job Portal
 
+## Run locally
+
+On Windows, use PowerShell with Node.js 22, npm, and MongoDB Community Server available on your PATH. From the project root, run:
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\start-local.ps1 -Demo
+```
+
+Open [JobHunter](http://localhost:5173/). The script installs missing dependencies from the lockfiles, creates local environment files with generated token secrets, and starts the database, API, and frontend. Use `-Install` to reinstall dependencies after a lockfile change. Omit `-Demo` to start without adding sample data.
+
+| Demo role | Email | Password |
+| --- | --- | --- |
+| Job seeker | `demo-candidate@jobhunter.example` | `JobHunterDemo123!` |
+| Recruiter | `demo-recruiter@jobhunter.example` | `JobHunterDemo123!` |
+
+The recruiter owns four fictional listings. The job seeker can browse, save, and apply to them. Sign in as the recruiter to see the application on the dashboard and move it to the shortlist. Running the demo seed again preserves existing listings and account activity.
+
+For manual startup, start MongoDB on `127.0.0.1:27017`. Run `npm ci` in both `backend` and `frontend`, configure their environment files from the samples, and run `npm run dev` in each directory. Use `npm run seed:demo` in the backend to add the sample data to the local database.
+
+OpenAI job description generation and Cloudinary media uploads require service credentials in `backend/.env`. Without a TinyMCE key, the job description form uses a plain text field. Skills can be entered manually when suggestions are unavailable.
+
 ### Bridging Careers and Companies with Artificial Intelligence
 
 [![Live Demo](https://img.shields.io/badge/Demo-Live-green?style=for-the-badge)](#live-demo)

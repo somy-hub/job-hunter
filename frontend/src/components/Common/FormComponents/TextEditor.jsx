@@ -13,7 +13,8 @@ function TextEditor({
   handleGenerate,
   generatingDescription,
 }) {
-  const handleEditorChange = (content, editor) => {
+  const apiKey = import.meta.env.VITE_TINY_MCE_API;
+  const handleEditorChange = (content) => {
     onChange({ target: { name: id, value: content } });
   };
 
@@ -42,21 +43,34 @@ function TextEditor({
       {description && (
         <span className="text-gray-500 text-sm ml-1.5 ">{description}</span>
       )}
-      <Editor
-        id={id}
-        apiKey={import.meta.env.VITE_TINY_MCE_API}
-        value={value}
-        onEditorChange={handleEditorChange}
-        init={{
-          plugins:
-            "autolink charmap codesample emoticons link lists  searchreplace  visualblocks wordcount checklist casechange  pageembed permanentpen footnotes  advcode  mergetags powerpaste tinymcespellchecker autocorrect a11ychecker typography inlinecss",
-          toolbar:
-            "undo redo | blocks | bold italic underline strikethrough |  mergetags | align  | checklist numlist bullist indent outdent | emoticons charmap | removeformat",
-          branding: false,
-          menubar: false,
-          height: "20rem",
-        }}
-      />
+      {apiKey ? (
+        <Editor
+          id={id}
+          apiKey={apiKey}
+          value={value}
+          onEditorChange={handleEditorChange}
+          init={{
+            plugins:
+              "autolink charmap codesample emoticons link lists  searchreplace  visualblocks wordcount checklist casechange  pageembed permanentpen footnotes  advcode  mergetags powerpaste tinymcespellchecker autocorrect a11ychecker typography inlinecss",
+            toolbar:
+              "undo redo | blocks | bold italic underline strikethrough |  mergetags | align  | checklist numlist bullist indent outdent | emoticons charmap | removeformat",
+            branding: false,
+            menubar: false,
+            height: "20rem",
+          }}
+        />
+      ) : (
+        <textarea
+          id={id}
+          name={id}
+          value={value ?? ""}
+          onChange={onChange}
+          placeholder={placeholder}
+          required={isRequired}
+          rows={10}
+          className="w-full rounded-md border-gray-300"
+        />
+      )}
     </div>
   );
 }

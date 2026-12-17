@@ -11,6 +11,7 @@ async function getAccessToken() {
   const clientId = import.meta.env.VITE_LIGHTCAST_API_CLIENT_ID;
   const secret = import.meta.env.VITE_LIGHTCAST_API_SECRET;
   const scope = import.meta.env.VITE_LIGHTCAST_API_SCOPE;
+  if (!clientId || !secret || !scope) return;
   try {
     const params = new URLSearchParams();
     params.append("client_id", clientId);
@@ -40,8 +41,7 @@ async function searchSkills(query) {
   const accessToken = await getAccessToken();
 
   if (!accessToken) {
-    console.error("Failed to fetch access token");
-    return;
+    return [];
   }
 
   try {
@@ -57,6 +57,7 @@ async function searchSkills(query) {
     return response.data.data;
   } catch (error) {
     console.error("Failed to call API", error);
+    return [];
   }
 }
 
